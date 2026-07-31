@@ -1,0 +1,14 @@
+{
+  "ID": "5E0F4A438A394AE1AEBE2F621745F07C",
+  "ActionKeyword": "翻译",
+  "IsGlobal": false,
+  "Name": "DeepSeek 翻译",
+  "Author": "Local",
+  "Version": "0.3.4",
+  "Language": "csharp",
+  "Website": "https://api-docs.deepseek.com/",
+  "ExecuteFileName": "Community.PowerToys.Run.Plugin.DeepSeekTranslator.dll",
+  "IcoPathDark": "Images\\translator.dark.png",
+  "IcoPathLight": "Images\\translator.light.png",
+  "DynamicLoading": false
+}
