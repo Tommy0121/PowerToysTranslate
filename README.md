@@ -1,83 +1,101 @@
-# DeepSeek 翻译 PowerToys Run 插件
+# DeepSeek Translator for PowerToys Run
 
-在 PowerToys Run 中使用 DeepSeek 进行中英文互译。
+English | [简体中文](README.zh-CN.md)
+
+Translate text with DeepSeek in PowerToys Run. By default, Chinese text is translated into English, while text in other languages is translated into Simplified Chinese. You can also specify a target language explicitly.
 
 ```text
 翻译 你好
 ```
 
-输入停顿后插件会请求 DeepSeek，并将译文显示在结果列表中。按回车可以复制译文。中文输入默认翻译为英文，其他语言默认翻译为简体中文。
+After you pause typing, the plugin sends a request to DeepSeek and displays the translation in the results list. Press Enter to copy the translation.
 
-对于没有上下文、存在多个常见译法的短词，插件会按常用程度显示最多 10 条候选结果，每条都可以单独复制。完整句子仍只显示一条完整译文。
+For short words with no context and multiple common translations, the plugin displays up to 10 candidates in order of common usage. Each candidate can be copied separately. Complete sentences still produce a single complete translation.
 
-单次输入最多支持 4000 个字符。
+Each input supports up to 4,000 characters.
 
-## 前置要求
+## Usage
 
-- Windows 10 或 Windows 11
-- PowerToys 0.97 或更高版本
-- DeepSeek API Key
-- 仅从源码构建时需要 .NET 9 SDK 或更高版本
-- 运行脚本需要 PowerShell 5.1 或 PowerShell 7
+Use the action keyword `翻译`, followed by the text to translate:
 
-## 安装
+```text
+翻译 你好
+```
 
-在项目根目录 `E:\powertoysPlugin` 打开 PowerShell。
+To choose a target language, place its Chinese language name before the source text and separate them with a space:
 
-下文命令使用 PowerShell 7 的 `pwsh`。如果只安装了 Windows PowerShell 5.1，请将命令中的 `pwsh` 替换为 `powershell`。
+```text
+翻译 日文 你好
+```
 
-1. 确认 PowerToys 已安装并关闭正在运行的 PowerToys。
-2. 生成 x64 发布包：
+In this example, `日文` selects Japanese as the target language and only `你好` is translated. Other target language names, such as `英文`, `韩文`, or `法文`, follow the same format. Without a target language, the plugin uses the default Chinese-to-English or other-language-to-Simplified-Chinese behavior described above.
+
+## Requirements
+
+- Windows 10 or Windows 11
+- PowerToys 0.97 or later
+- A DeepSeek API key
+- .NET 9 SDK or later, only when building from source
+- PowerShell 5.1 or PowerShell 7 to run the scripts
+
+## Installation
+
+Open PowerShell in the project root.
+
+The commands below use PowerShell 7 (`pwsh`). If you only have Windows PowerShell 5.1 installed, replace `pwsh` with `powershell` in the commands.
+
+1. Make sure PowerToys is installed, then exit any running PowerToys instance.
+2. Build the x64 release package:
 
    ```powershell
    pwsh -ExecutionPolicy Bypass -File .\scripts\build.ps1
    ```
 
-   如果系统找不到 `dotnet`，使用已安装 SDK 的完整路径：
+   If `dotnet` cannot be found, provide the full path to the installed SDK:
 
    ```powershell
    pwsh -ExecutionPolicy Bypass -File .\scripts\build.ps1 `
      -DotNet "C:\Program Files\dotnet\dotnet.exe"
    ```
 
-3. 安装插件：
+3. Install the plugin:
 
    ```powershell
    pwsh -ExecutionPolicy Bypass -File .\scripts\install.ps1
    ```
 
-   默认安装到：
+   The default installation directory is:
 
    ```text
    %LOCALAPPDATA%\Microsoft\PowerToys\PowerToys Run\Plugins\DeepSeekTranslator
    ```
 
-4. 启动或重启 PowerToys，按 `Alt+Space`，输入 `翻译 你好`。
+4. Start or restart PowerToys, press `Alt+Space`, and enter `翻译 你好`.
 
-如果使用 ARM64 PowerToys，将两个脚本都追加 `-Architecture ARM64`。
+For the ARM64 version of PowerToys, append `-Architecture ARM64` to both scripts.
 
-## 配置 API Key
+## Configure the API Key
 
-### 方法一：配置脚本（推荐）
+### Option 1: Configuration script (recommended)
 
-在项目根目录运行：
+Run this command from the project root:
 
 ```powershell
 pwsh -ExecutionPolicy Bypass -File .\scripts\configure.ps1
 ```
 
-脚本会以安全输入方式询问 API Key，并使用当前 Windows 用户的 DPAPI 加密保存。配置文件位置：
+The script securely prompts for the API key and encrypts it with DPAPI for the current Windows user. The configuration file is stored at:
 
 ```text
 %LOCALAPPDATA%\PowerToysRunDeepSeekTranslator\settings.json
 ```
 
-默认配置为：
+The default configuration is:
 
-- API 地址：`https://api.deepseek.com`
-- 模型：`deepseek-v4-flash`
+- API base URL: `https://api.deepseek.com`
+- Model: `deepseek-v4-flash`
 
-也可以显式指定地址和模型：
+You can also specify the base URL and model explicitly:
 
 ```powershell
 pwsh -ExecutionPolicy Bypass -File .\scripts\configure.ps1 `
@@ -85,60 +103,60 @@ pwsh -ExecutionPolicy Bypass -File .\scripts\configure.ps1 `
   -Model "deepseek-v4-pro"
 ```
 
-### 方法二：PowerToys Run 设置入口
+### Option 2: PowerToys Run settings
 
-只输入 action keyword：
+Enter only the action keyword:
 
 ```text
 翻译
 ```
 
-在结果列表中选择“打开翻译设置”，填写 API Key、API 地址和模型并保存。
+Select **打开翻译设置** (Open translation settings) from the results, enter the API key, API base URL, and model, then save.
 
-注意：`设置`、`配置` 等普通文本不会被插件占用。输入 `翻译 设置` 或 `翻译 配置` 时，它们会正常进入翻译流程。
+Note: ordinary text such as `设置` (settings) and `配置` (configuration) is not reserved by the plugin. Entering `翻译 设置` or `翻译 配置` sends the text through the normal translation flow.
 
-### 方法三：环境变量
+### Option 3: Environment variable
 
-也可以设置 `DEEPSEEK_API_KEY` 环境变量：
+You can also set the `DEEPSEEK_API_KEY` environment variable:
 
 ```powershell
 [Environment]::SetEnvironmentVariable(
   "DEEPSEEK_API_KEY",
-  "你的 API Key",
+  "your API key",
   "User")
 ```
 
-环境变量优先于配置文件。设置后重启 PowerToys。
+The environment variable takes precedence over the configuration file. Restart PowerToys after setting it.
 
-## 模型
+## Models
 
-设置入口提供以下官方模型：
+The settings screen provides these official models:
 
-- `deepseek-v4-flash`：默认，适合日常快速翻译
-- `deepseek-v4-pro`：更高能力，响应和成本可能更高
+- `deepseek-v4-flash`: the default model, suitable for fast everyday translations
+- `deepseek-v4-pro`: a more capable model that may have higher latency and cost
 
-API 地址默认使用 DeepSeek 官方 OpenAI 兼容接口：
+The API base URL defaults to DeepSeek's official OpenAI-compatible endpoint:
 
 ```text
 POST https://api.deepseek.com/chat/completions
 Authorization: Bearer <API_KEY>
 ```
 
-## 测试
+## Testing
 
 ```powershell
 dotnet test .\DeepSeekTranslator.sln -p:Platform=x64
 ```
 
-## 直接测试 DeepSeek API
+## Test the DeepSeek API Directly
 
-使用以下脚本可单独验证 API 返回内容。脚本会安全询问 API Key，默认以无示例词典模式测试“表”的多个候选译法：
+Use the following script to inspect the API response independently. It securely prompts for an API key and, by default, tests multiple translations of the Chinese character “表” without example dictionary entries:
 
 ```powershell
 pwsh -ExecutionPolicy Bypass -File .\scripts\test-deepseek-api.ps1
 ```
 
-传入其他文本或模型：
+To use different text or another model:
 
 ```powershell
 pwsh -ExecutionPolicy Bypass -File .\scripts\test-deepseek-api.ps1 `
@@ -146,37 +164,37 @@ pwsh -ExecutionPolicy Bypass -File .\scripts\test-deepseek-api.ps1 `
   -Model "deepseek-v4-pro"
 ```
 
-如需改为普通翻译请求，追加 `-Mode Translation`。
+Append `-Mode Translation` to send a standard translation request instead.
 
-## 常见问题
+## Troubleshooting
 
-### 输入后没有结果
+### No results appear after entering text
 
-确认 PowerToys 已重启、API Key 已配置，并检查 API 地址是否为 `https://api.deepseek.com`。插件会在输入短暂停顿后发起请求。
+Make sure PowerToys has been restarted, the API key is configured, and the API base URL is `https://api.deepseek.com`. The plugin sends the request after a short pause in typing.
 
-### Visual Studio 找不到 `Microsoft.NET.Sdk`
+### Visual Studio cannot find `Microsoft.NET.Sdk`
 
-在 Visual Studio 启动前确认安装了 .NET 9 SDK，并设置：
+Make sure .NET 9 SDK is installed and set the following variables before starting Visual Studio:
 
 ```text
 DOTNET_ROOT=C:\Program Files\dotnet
 DOTNET_ROOT_X64=C:\Program Files\dotnet
 ```
 
-然后重新打开 Visual Studio。
+Then reopen Visual Studio.
 
-### 修改代码后没有生效
+### Code changes do not take effect
 
-重新运行 `build.ps1` 和 `install.ps1`，然后完全重启 PowerToys。可检查安装目录中的 `plugin.json` 版本号。
+Run `build.ps1` and `install.ps1` again, then fully restart PowerToys. You can verify the `plugin.json` version in the installation directory.
 
-## 安全说明
+## Security
 
-- 配置脚本不会把 API Key 写入命令行参数。
-- 配置文件中的 API Key 使用当前 Windows 用户 DPAPI 加密。
-- 不要把 `settings.json`、API Key 或包含 Key 的日志提交到 Git。
+- The configuration script does not place the API key in command-line arguments.
+- The API key in the configuration file is encrypted with DPAPI for the current Windows user.
+- Do not commit `settings.json`, API keys, or logs containing keys to Git.
 
-## 官方文档
+## Official Documentation
 
 - [DeepSeek Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion)
-- [DeepSeek 模型列表](https://api-docs.deepseek.com/api/list-models)
+- [DeepSeek Model List](https://api-docs.deepseek.com/api/list-models)
 - [DeepSeek Thinking Mode](https://api-docs.deepseek.com/guides/thinking_mode)

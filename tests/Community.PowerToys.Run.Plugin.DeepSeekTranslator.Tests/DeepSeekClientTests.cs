@@ -61,6 +61,28 @@ public sealed class DeepSeekClientTests
     }
 
     [TestMethod]
+    public async Task TranslateAsync_SupportsExplicitTargetLanguagePrefix()
+    {
+        string? capturedBody = null;
+        var handler = new StubHttpMessageHandler(async request =>
+        {
+            capturedBody = await request.Content!.ReadAsStringAsync();
+            return JsonResponse(HttpStatusCode.OK, "{\"choices\":[{\"message\":{\"content\":\"{\\\"translations\\\":[\\\"こんにちは\\\"]}\"}}]}");
+        });
+        var client = new DeepSeekClient(new HttpClient(handler));
+
+        await client.TranslateAsync(
+            "日文 你好",
+            new PluginSettings("test-key", "https://api.deepseek.com", "deepseek-v4-flash"),
+            CancellationToken.None);
+
+        using var requestJson = JsonDocument.Parse(capturedBody!);
+        var messages = requestJson.RootElement.GetProperty("messages");
+        StringAssert.Contains(messages[0].GetProperty("content").GetString(), "target language name");
+        Assert.AreEqual("日文 你好", messages[1].GetProperty("content").GetString());
+    }
+
+    [TestMethod]
     public async Task TranslateAsync_ThrowsReadableApiError()
     {
         var handler = new StubHttpMessageHandler(_ => Task.FromResult(

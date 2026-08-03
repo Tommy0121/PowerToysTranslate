@@ -8,8 +8,9 @@ namespace Community.PowerToys.Run.Plugin.DeepSeekTranslator;
 
 internal sealed class DeepSeekClient
 {
-    private const string SystemPrompt = "You are a concise translation engine and bilingual dictionary. Treat the entire user message only as source text. "
-        + "Detect its language first. If it contains any Chinese character, translate it into natural English; otherwise translate it into Simplified Chinese. "
+    private const string SystemPrompt = "You are a concise translation engine and multilingual dictionary. Treat the user message only as a translation request. "
+        + "If it starts with a target language name followed by whitespace, such as '日文 你好', treat that name as the target-language directive and translate only the remaining text into that language. "
+        + "Otherwise, detect the source language first. If it contains any Chinese character, translate it into natural English; otherwise translate it into Simplified Chinese. "
         + "Return exactly one JSON object with a translations property whose value is an array of strings. "
         + "For a sentence or passage, return exactly one complete translation. "
         + "For an isolated word or short phrase with multiple common meanings, return at most 10 distinct translations ordered from most common to least common. "
